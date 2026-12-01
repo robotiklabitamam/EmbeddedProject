@@ -1,0 +1,15 @@
+# ESP-IDF
+build/
+managed_components/
+sdkconfig
+sdkconfig.old
+# Dashboard
+node_modules/
+dist/
+*.tsbuildinfo
+# Python / test ciktilari
+__pycache__/
+MedChain_Terminal/logs/
+MedChain_Dokumanlar/sistem/mock_test/mock_out/
+# guncelle.sh'in paylasim kopyasi (asil kod repoda zaten var)
+MedChain_Dokumanlar/sistem/kopya/

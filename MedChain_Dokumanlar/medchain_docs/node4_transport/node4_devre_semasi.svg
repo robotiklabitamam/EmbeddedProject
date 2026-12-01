@@ -1,0 +1,116 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 900" width="1500" height="900" font-family="DejaVu Sans, Arial, sans-serif" font-size="14">
+  <rect width="1500" height="900" fill="#ffffff"/>
+  <defs>
+    <g id="gnd"><line x1="-12" y1="0" x2="12" y2="0" stroke="#000" stroke-width="2"/><line x1="-8" y1="5" x2="8" y2="5" stroke="#000" stroke-width="2"/><line x1="-4" y1="10" x2="4" y2="10" stroke="#000" stroke-width="2"/></g>
+  </defs>
+
+  <text x="40" y="44" font-size="24" font-weight="bold" fill="#1F3B66">MedChain · Node 4 – Taşıma Kutusu Düğümü · Devre Şeması</text>
+  <text x="40" y="70" font-size="13" fill="#555">ESP32 DevKit V1 · MPU6050 (GY-521, I2C) · BME280 (I2C) · Mini powerbank (USB) · Haberleşme: ESP-NOW (kablosuz, kablo yok)</text>
+
+  <!-- ================= ESP32 ================= -->
+  <rect x="760" y="150" width="260" height="440" rx="10" fill="#eef3fa" stroke="#1F3B66" stroke-width="2.5"/>
+  <text x="890" y="132" text-anchor="middle" font-size="18" font-weight="bold" fill="#1F3B66">ESP32 DevKit V1</text>
+  <g font-size="13" fill="#222">
+    <text x="772" y="205">3V3</text><text x="772" y="245">GND</text><text x="772" y="285">GPIO21 (SDA)</text>
+    <text x="772" y="325">GPIO22 (SCL)</text><text x="772" y="365">GPIO27 (INT, ops.)</text>
+  </g>
+  <g fill="#1F3B66"><circle cx="760" cy="200" r="4"/><circle cx="760" cy="240" r="4"/><circle cx="760" cy="280" r="4"/><circle cx="760" cy="320" r="4"/><circle cx="760" cy="360" r="4"/></g>
+  <!-- onboard LED -->
+  <circle cx="985" cy="420" r="9" fill="#5dade2" stroke="#1b4f72" stroke-width="2"/>
+  <text x="970" y="425" text-anchor="end" font-size="12.5" fill="#1b4f72">Dahili LED (GPIO2)</text>
+  <text x="970" y="442" text-anchor="end" font-size="11.5" fill="#555">darbe anında yanıp söner</text>
+  <text x="970" y="459" text-anchor="end" font-size="11.5" fill="#555">ek kablolama yok</text>
+  <!-- USB port -->
+  <rect x="860" y="575" width="60" height="30" rx="4" fill="#ccc" stroke="#555" stroke-width="2"/>
+  <text x="890" y="595" text-anchor="middle" font-size="11" font-weight="bold">USB</text>
+
+  <!-- ================= MPU6050 ================= -->
+  <rect x="120" y="160" width="230" height="300" rx="10" fill="#f3f8ef" stroke="#2A7F7A" stroke-width="2.5"/>
+  <text x="235" y="148" text-anchor="middle" font-size="17" font-weight="bold" fill="#2A7F7A">MPU6050 (GY-521)</text>
+  <g font-size="13" fill="#222">
+    <text x="338" y="205" text-anchor="end">VCC</text><text x="338" y="245" text-anchor="end">GND</text>
+    <text x="338" y="285" text-anchor="end">SDA</text><text x="338" y="325" text-anchor="end">SCL</text>
+    <text x="338" y="365" text-anchor="end">INT</text><text x="338" y="405" text-anchor="end">AD0</text>
+    <text x="338" y="440" text-anchor="end" fill="#999">XDA · XCL: boş</text>
+  </g>
+  <text x="134" y="200" font-size="12" fill="#2A7F7A">Adres: 0x68</text>
+  <text x="134" y="218" font-size="12" fill="#2A7F7A">(AD0 = GND)</text>
+  <text x="134" y="250" font-size="11.5" fill="#555">İvme: ±16 g</text>
+  <text x="134" y="266" font-size="11.5" fill="#555">Kart üstünde</text>
+  <text x="134" y="282" font-size="11.5" fill="#555">pull-up + LDO var</text>
+  <!-- AD0 to GND -->
+  <line x1="350" y1="400" x2="375" y2="400" stroke="#000" stroke-width="3"/>
+  <line x1="375" y1="400" x2="375" y2="412" stroke="#000" stroke-width="3"/>
+  <use href="#gnd" x="375" y="412"/>
+
+  <!-- ================= BME280 ================= -->
+  <rect x="120" y="530" width="230" height="230" rx="10" fill="#fef5e7" stroke="#d68910" stroke-width="2.5"/>
+  <text x="235" y="518" text-anchor="middle" font-size="17" font-weight="bold" fill="#b9770e">BME280</text>
+  <g font-size="13" fill="#222">
+    <text x="338" y="575" text-anchor="end">VIN</text><text x="338" y="615" text-anchor="end">GND</text>
+    <text x="338" y="655" text-anchor="end">SDA</text><text x="338" y="695" text-anchor="end">SCL</text>
+  </g>
+  <text x="134" y="570" font-size="12" fill="#b9770e">Adres: 0x76</text>
+  <text x="134" y="588" font-size="11.5" fill="#555">(SDO = GND)</text>
+  <text x="134" y="730" font-size="11.5" fill="#555">6 pinliyse: CSB → 3.3V,</text>
+  <text x="134" y="746" font-size="11.5" fill="#555">SDO → GND</text>
+
+  <!-- ================= Wires ================= -->
+  <g stroke-width="3" fill="none">
+    <!-- MPU horizontal -->
+    <line x1="350" y1="200" x2="760" y2="200" stroke="#e67e22"/>
+    <line x1="350" y1="240" x2="760" y2="240" stroke="#000"/>
+    <line x1="350" y1="280" x2="760" y2="280" stroke="#2e86de"/>
+    <line x1="350" y1="320" x2="760" y2="320" stroke="#16a085"/>
+    <line x1="350" y1="360" x2="760" y2="360" stroke="#8e44ad" stroke-dasharray="8 5"/>
+    <!-- vertical bus to BME280 -->
+    <polyline points="500,200 500,570 350,570" stroke="#e67e22"/>
+    <polyline points="530,240 530,610 350,610" stroke="#000"/>
+    <polyline points="560,280 560,650 350,650" stroke="#2e86de"/>
+    <polyline points="590,320 590,690 350,690" stroke="#16a085"/>
+  </g>
+  <g><circle cx="500" cy="200" r="5" fill="#e67e22"/><circle cx="530" cy="240" r="5" fill="#000"/><circle cx="560" cy="280" r="5" fill="#2e86de"/><circle cx="590" cy="320" r="5" fill="#16a085"/></g>
+  <g font-size="12" fill="#555">
+    <text x="620" y="192">3.3 V</text><text x="620" y="272">I2C SDA</text><text x="620" y="312">I2C SCL · 400 kHz</text>
+    <text x="605" y="352">INT (opsiyonel)</text>
+  </g>
+  <text x="380" y="790" font-size="12.5" fill="#333">İki sensör aynı I2C hattını paylaşır (farklı adresler: 0x68 ve 0x76). Ek pull-up direnci gerekmez.</text>
+
+  <!-- ================= Powerbank ================= -->
+  <rect x="1150" y="470" width="260" height="140" rx="16" fill="#eaf2f8" stroke="#1F3B66" stroke-width="2.5"/>
+  <text x="1280" y="520" text-anchor="middle" font-size="17" font-weight="bold" fill="#1F3B66">Mini powerbank</text>
+  <text x="1280" y="545" text-anchor="middle" font-size="12.5" fill="#555">5 V USB çıkış · ≤ 5000 mAh</text>
+  <text x="1280" y="565" text-anchor="middle" font-size="12" fill="#555">"always-on" / düşük akım modlu</text>
+  <rect x="1120" y="575" width="30" height="20" rx="3" fill="#ccc" stroke="#555" stroke-width="2"/>
+  <path d="M1120 585 C 1060 585, 1060 650, 1000 650 L 890 650 L 890 605" fill="none" stroke="#e74c3c" stroke-width="5"/>
+  <text x="1000" y="675" font-size="12.5" fill="#c0392b">USB kablo (veri hattı şart değil)</text>
+
+  <!-- ESP-NOW -->
+  <g transform="translate(1150,180)">
+    <path d="M0 40 a40 40 0 0 1 40 -40" fill="none" stroke="#2A7F7A" stroke-width="3"/>
+    <path d="M0 40 a62 62 0 0 1 62 -62" fill="none" stroke="#2A7F7A" stroke-width="3"/>
+    <path d="M0 40 a84 84 0 0 1 84 -84" fill="none" stroke="#2A7F7A" stroke-width="3"/>
+    <circle cx="0" cy="40" r="6" fill="#2A7F7A"/>
+  </g>
+  <text x="1150" y="260" font-size="15" font-weight="bold" fill="#2A7F7A">ESP-NOW → Node 3 (Gateway)</text>
+  <text x="1150" y="280" font-size="12" fill="#555">Dahili anten, kablo yok.</text>
+  <text x="1150" y="296" font-size="12" fill="#555">Kanal 6 · Node 3'ün MAC'ine unicast.</text>
+
+  <!-- Mounting note -->
+  <rect x="1150" y="340" width="300" height="90" rx="8" fill="#fff4e5" stroke="#d9822b"/>
+  <text x="1164" y="362" font-size="13" font-weight="bold" fill="#b35c00">⚠ Montaj</text>
+  <text x="1164" y="382" font-size="12" fill="#b35c00">MPU6050 kutuya SIKI sabitlenmeli</text>
+  <text x="1164" y="398" font-size="12" fill="#b35c00">(çift taraflı bant / vida). Gevşekse</text>
+  <text x="1164" y="414" font-size="12" fill="#b35c00">sahte darbe ölçer.</text>
+
+  <!-- Legend -->
+  <g font-size="12">
+    <text x="40" y="830" font-weight="bold" fill="#333">Renkler</text>
+    <line x1="40" y1="847" x2="70" y2="847" stroke="#e74c3c" stroke-width="4"/><text x="78" y="851">5 V (USB)</text>
+    <line x1="160" y1="847" x2="190" y2="847" stroke="#e67e22" stroke-width="4"/><text x="198" y="851">3.3 V</text>
+    <line x1="260" y1="847" x2="290" y2="847" stroke="#000" stroke-width="4"/><text x="298" y="851">GND</text>
+    <line x1="350" y1="847" x2="380" y2="847" stroke="#2e86de" stroke-width="4"/><text x="388" y="851">SDA</text>
+    <line x1="440" y1="847" x2="470" y2="847" stroke="#16a085" stroke-width="4"/><text x="478" y="851">SCL</text>
+    <line x1="530" y1="847" x2="560" y2="847" stroke="#8e44ad" stroke-width="4" stroke-dasharray="8 5"/><text x="568" y="851">Opsiyonel</text>
+  </g>
+</svg>

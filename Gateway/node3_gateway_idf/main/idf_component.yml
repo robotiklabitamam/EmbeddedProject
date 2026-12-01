@@ -1,0 +1,4 @@
+## MQTT istemcisi ESP-IDF 6'da cekirdekten cikarildi, bilesen deposundan gelir.
+## Ilk derlemede bir kez internet gerekir (managed_components/ altina iner).
+dependencies:
+  espressif/mqtt: "*"

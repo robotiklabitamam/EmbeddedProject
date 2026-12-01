@@ -1,0 +1,146 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 860" width="1500" height="860" font-family="DejaVu Sans, Arial, sans-serif" font-size="14">
+  <rect width="1500" height="860" fill="#ffffff"/>
+  <defs>
+    <g id="gnd"><line x1="-12" y1="0" x2="12" y2="0" stroke="#000" stroke-width="2"/><line x1="-8" y1="5" x2="8" y2="5" stroke="#000" stroke-width="2"/><line x1="-4" y1="10" x2="4" y2="10" stroke="#000" stroke-width="2"/></g>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1F3B66"/></marker>
+    <marker id="arrg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#888"/></marker>
+  </defs>
+
+  <text x="40" y="44" font-size="24" font-weight="bold" fill="#1F3B66">MedChain · Node 2 ↔ Node 3 · CAN Bus (şimdiki test düzeni)</text>
+  <text x="40" y="70" font-size="13" fill="#555">ESP32 TWAI · MCP2551 (DIP-8) · 500 kbit/s · 11-bit ID · sonlandırma: hattın iki ucunda 100 Ω (veya 120 Ω)</text>
+
+  <!-- ===== NODE 2 side ===== -->
+  <text x="300" y="130" text-anchor="middle" font-size="18" font-weight="bold" fill="#2A7F7A">NODE 2 · Erişim kontrol</text>
+  <rect x="40" y="180" width="210" height="200" rx="10" fill="#eef3fa" stroke="#1F3B66" stroke-width="2.5"/>
+  <text x="145" y="170" text-anchor="middle" font-size="15" font-weight="bold" fill="#1F3B66">ESP32</text>
+  <g font-size="13" fill="#222">
+    <text x="238" y="225" text-anchor="end">GPIO17 (TX)</text><text x="238" y="265" text-anchor="end">GND</text>
+    <text x="238" y="305" text-anchor="end">VIN (5 V)</text><text x="238" y="345" text-anchor="end">GPIO16 (RX)</text>
+  </g>
+  <rect x="420" y="190" width="140" height="170" rx="6" fill="#f7f7f7" stroke="#333" stroke-width="2.5"/>
+  <path d="M480 190 a10 10 0 0 0 20 0" fill="#fff" stroke="#333" stroke-width="2"/>
+  <text x="490" y="180" text-anchor="middle" font-size="14" font-weight="bold" fill="#333">MCP2551</text>
+  <g font-size="12" fill="#222">
+    <text x="428" y="225">1 TXD</text><text x="428" y="265">2 VSS</text><text x="428" y="305">3 VDD</text><text x="428" y="345">4 RXD</text>
+    <text x="552" y="225" text-anchor="end">Rs 8</text><text x="552" y="265" text-anchor="end">CANH 7</text><text x="552" y="305" text-anchor="end">CANL 6</text><text x="552" y="345" text-anchor="end">Vref 5</text>
+  </g>
+  <g stroke-width="3" fill="none">
+    <line x1="250" y1="220" x2="420" y2="220" stroke="#8e44ad"/>
+    <line x1="250" y1="260" x2="420" y2="260" stroke="#000"/>
+    <line x1="250" y1="300" x2="420" y2="300" stroke="#e74c3c"/>
+    <line x1="420" y1="340" x2="405" y2="340" stroke="#8e44ad"/>
+    <polyline points="405,340 400,332 392,348 384,332 376,348 368,332 360,348 355,340" stroke="#8e44ad"/>
+    <line x1="355" y1="340" x2="250" y2="340" stroke="#8e44ad"/>
+    <line x1="315" y1="340" x2="315" y2="385" stroke="#8e44ad"/>
+    <polyline points="315,385 307,390 323,398 307,406 323,414 307,422 323,430 315,435" stroke="#8e44ad"/>
+    <line x1="315" y1="435" x2="315" y2="450" stroke="#000"/>
+  </g>
+  <circle cx="315" cy="340" r="5" fill="#8e44ad"/><use href="#gnd" x="315" y="450"/>
+  <text x="362" y="366" font-size="11.5" fill="#555">1 kΩ</text><text x="330" y="414" font-size="11.5" fill="#555">2 kΩ</text>
+  <text x="262" y="362" font-size="11.5" font-weight="bold" fill="#8e44ad">≈3.3 V</text>
+  <!-- cap -->
+  <line x1="395" y1="260" x2="395" y2="274" stroke="#000" stroke-width="2"/><line x1="383" y1="274" x2="407" y2="274" stroke="#000" stroke-width="3"/>
+  <line x1="383" y1="283" x2="407" y2="283" stroke="#000" stroke-width="3"/><line x1="395" y1="283" x2="395" y2="300" stroke="#e74c3c" stroke-width="2"/>
+  <circle cx="395" cy="260" r="4"/><circle cx="395" cy="300" r="4" fill="#e74c3c"/>
+  <text x="338" y="284" font-size="11" fill="#555">100 nF</text>
+  <!-- Rs -->
+  <line x1="560" y1="220" x2="590" y2="220" stroke="#000" stroke-width="3"/><line x1="590" y1="220" x2="590" y2="230" stroke="#000" stroke-width="3"/><use href="#gnd" x="590" y="230"/>
+  <line x1="560" y1="340" x2="580" y2="340" stroke="#999" stroke-width="2"/><text x="584" y="345" font-size="11" fill="#999">NC</text>
+
+  <!-- ===== NODE 3 side (mirrored) ===== -->
+  <text x="1200" y="130" text-anchor="middle" font-size="18" font-weight="bold" fill="#1F3B66">NODE 3 · Gateway</text>
+  <rect x="1250" y="180" width="210" height="200" rx="10" fill="#eef3fa" stroke="#1F3B66" stroke-width="2.5"/>
+  <text x="1355" y="170" text-anchor="middle" font-size="15" font-weight="bold" fill="#1F3B66">ESP32</text>
+  <g font-size="13" fill="#222">
+    <text x="1262" y="225">GPIO17 (TX)</text><text x="1262" y="265">GND</text>
+    <text x="1262" y="305">VIN (5 V)</text><text x="1262" y="345">GPIO16 (RX)</text>
+  </g>
+  <rect x="940" y="190" width="140" height="170" rx="6" fill="#f7f7f7" stroke="#333" stroke-width="2.5"/>
+  <path d="M1000 190 a10 10 0 0 0 20 0" fill="#fff" stroke="#333" stroke-width="2"/>
+  <text x="1010" y="180" text-anchor="middle" font-size="14" font-weight="bold" fill="#333">MCP2551</text>
+  <g font-size="12" fill="#222">
+    <text x="948" y="225">Rs 8</text><text x="948" y="265">CANH 7</text><text x="948" y="305">CANL 6</text><text x="948" y="345">Vref 5</text>
+    <text x="1072" y="225" text-anchor="end">1 TXD</text><text x="1072" y="265" text-anchor="end">2 VSS</text><text x="1072" y="305" text-anchor="end">3 VDD</text><text x="1072" y="345" text-anchor="end">4 RXD</text>
+  </g>
+  <g stroke-width="3" fill="none">
+    <line x1="1080" y1="220" x2="1250" y2="220" stroke="#8e44ad"/>
+    <line x1="1080" y1="260" x2="1250" y2="260" stroke="#000"/>
+    <line x1="1080" y1="300" x2="1250" y2="300" stroke="#e74c3c"/>
+    <line x1="1080" y1="340" x2="1095" y2="340" stroke="#8e44ad"/>
+    <polyline points="1095,340 1100,332 1108,348 1116,332 1124,348 1132,332 1140,348 1145,340" stroke="#8e44ad"/>
+    <line x1="1145" y1="340" x2="1250" y2="340" stroke="#8e44ad"/>
+    <line x1="1185" y1="340" x2="1185" y2="385" stroke="#8e44ad"/>
+    <polyline points="1185,385 1177,390 1193,398 1177,406 1193,414 1177,422 1193,430 1185,435" stroke="#8e44ad"/>
+    <line x1="1185" y1="435" x2="1185" y2="450" stroke="#000"/>
+  </g>
+  <circle cx="1185" cy="340" r="5" fill="#8e44ad"/><use href="#gnd" x="1185" y="450"/>
+  <text x="1104" y="366" font-size="11.5" fill="#555">1 kΩ</text><text x="1200" y="414" font-size="11.5" fill="#555">2 kΩ</text>
+  <text x="1192" y="362" font-size="11.5" font-weight="bold" fill="#8e44ad">≈3.3 V</text>
+  <line x1="1105" y1="260" x2="1105" y2="274" stroke="#000" stroke-width="2"/><line x1="1093" y1="274" x2="1117" y2="274" stroke="#000" stroke-width="3"/>
+  <line x1="1093" y1="283" x2="1117" y2="283" stroke="#000" stroke-width="3"/><line x1="1105" y1="283" x2="1105" y2="300" stroke="#e74c3c" stroke-width="2"/>
+  <circle cx="1105" cy="260" r="4"/><circle cx="1105" cy="300" r="4" fill="#e74c3c"/>
+  <text x="1122" y="284" font-size="11" fill="#555">100 nF</text>
+  <line x1="940" y1="220" x2="910" y2="220" stroke="#000" stroke-width="3"/><line x1="910" y1="220" x2="910" y2="230" stroke="#000" stroke-width="3"/><use href="#gnd" x="910" y="230"/>
+  <line x1="940" y1="340" x2="920" y2="340" stroke="#999" stroke-width="2"/><text x="895" y="345" font-size="11" fill="#999">NC</text>
+
+  <!-- ===== CAN bus ===== -->
+  <g stroke-width="4" fill="none">
+    <line x1="560" y1="260" x2="940" y2="260" stroke="#f1c40f"/>
+    <line x1="560" y1="300" x2="940" y2="300" stroke="#27ae60"/>
+  </g>
+  <!-- termination left -->
+  <g stroke-width="3" fill="none" stroke="#c0392b">
+    <polyline points="630,260 630,264 622,268 638,273 622,278 638,283 622,288 638,292 630,296 630,300"/>
+    <polyline points="870,260 870,264 862,268 878,273 862,278 878,283 862,288 878,292 870,296 870,300"/>
+  </g>
+  <circle cx="630" cy="260" r="4" fill="#c0392b"/><circle cx="630" cy="300" r="4" fill="#c0392b"/>
+  <circle cx="870" cy="260" r="4" fill="#c0392b"/><circle cx="870" cy="300" r="4" fill="#c0392b"/>
+  <text x="644" y="285" font-size="12.5" font-weight="bold" fill="#c0392b">100 Ω</text>
+  <text x="812" y="285" font-size="12.5" font-weight="bold" fill="#c0392b">100 Ω</text>
+  <text x="750" y="252" text-anchor="middle" font-size="13" font-weight="bold" fill="#9a7d0a">CANH (sarı)</text>
+  <text x="750" y="322" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e8449">CANL (yeşil)</text>
+  <text x="750" y="342" text-anchor="middle" font-size="11.5" fill="#555">bükümlü çift · ≤ 1–2 m</text>
+  <text x="750" y="200" text-anchor="middle" font-size="12" fill="#555">Güç kapalıyken CANH–CANL ölçümü:</text>
+  <text x="750" y="218" text-anchor="middle" font-size="13" font-weight="bold" fill="#333">≈ 50 Ω (2×100) · ≈ 60 Ω (2×120)</text>
+
+  <!-- common GND -->
+  <polyline points="145,380 145,500 1355,500 1355,380" fill="none" stroke="#000" stroke-width="4"/>
+  <text x="750" y="492" text-anchor="middle" font-size="13" font-weight="bold">Ortak GND (siyah tel) – iki ESP32 farklı USB'lerden beslendiği için şart</text>
+  <text x="153" y="400" font-size="11" fill="#555">GND</text>
+  <text x="1347" y="400" text-anchor="end" font-size="11" fill="#555">GND</text>
+
+  <!-- message flow -->
+  <rect x="440" y="540" width="620" height="165" rx="10" fill="#f4f8fc" stroke="#1F3B66" stroke-width="1.5"/>
+  <text x="750" y="565" text-anchor="middle" font-size="15" font-weight="bold" fill="#1F3B66">Mesaj akışı (Node 2 → Node 3)</text>
+  <line x1="470" y1="590" x2="1030" y2="590" stroke="#1F3B66" stroke-width="2" marker-end="url(#arr)"/>
+  <g font-size="13" fill="#222">
+    <text x="470" y="614"><tspan font-weight="bold" fill="#c0392b">0x010</tspan>  ALARM (yetkisiz kart, zorla açma, kapı açık kaldı) · olay anında</text>
+    <text x="470" y="636"><tspan font-weight="bold" fill="#1F3B66">0x200</tspan>  Erişim olayı (kart, kapı açıldı/kapandı) · olay anında</text>
+    <text x="470" y="658"><tspan font-weight="bold" fill="#2A7F7A">0x302</tspan>  Heartbeat · 500 ms</text>
+  </g>
+  <line x1="1030" y1="690" x2="470" y2="690" stroke="#888" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#arrg)"/>
+  <text x="750" y="684" text-anchor="middle" font-size="11.5" fill="#777">ACK biti – Node 3'ün TWAI donanımı otomatik verir</text>
+
+  <!-- notes -->
+  <rect x="40" y="720" width="680" height="100" rx="8" fill="#fff4e5" stroke="#d9822b"/>
+  <text x="54" y="744" font-size="13" font-weight="bold" fill="#b35c00">⚠ Sonlandırma kuralı</text>
+  <text x="54" y="764" font-size="12.5" fill="#b35c00">Direnç sadece hattın İKİ UCUNDAKİ düğümlere takılır.</text>
+  <text x="54" y="782" font-size="12.5" fill="#b35c00">Şimdi (2 düğüm): Node 2 ve Node 3'e takılı.</text>
+  <text x="54" y="800" font-size="12.5" fill="#b35c00">Final (Node 1 – Node 2 – Node 3): Node 2'deki direnç Node 1'e taşınır.</text>
+
+  <rect x="760" y="720" width="700" height="100" rx="8" fill="#f3f8ef" stroke="#2A7F7A"/>
+  <text x="774" y="744" font-size="13" font-weight="bold" fill="#2A7F7A">Bağlantı kuralları</text>
+  <text x="774" y="764" font-size="12.5" fill="#333">CANH → CANH, CANL → CANL (çapraz bağlanmaz). İki tarafta da 500 kbit/s.</text>
+  <text x="774" y="782" font-size="12.5" fill="#333">Bölücüde 1 kΩ MCP2551 tarafında, 2 kΩ GND tarafında.</text>
+  <text x="774" y="800" font-size="12.5" fill="#333">Node 3'teki MCP2551 sembolik olarak aynalanmıştır; pin numaralarına göre bağlayın.</text>
+
+  <!-- legend -->
+  <g font-size="12">
+    <line x1="40" y1="845" x2="70" y2="845" stroke="#e74c3c" stroke-width="4"/><text x="78" y="849">5 V</text>
+    <line x1="120" y1="845" x2="150" y2="845" stroke="#000" stroke-width="4"/><text x="158" y="849">GND</text>
+    <line x1="210" y1="845" x2="240" y2="845" stroke="#8e44ad" stroke-width="4"/><text x="248" y="849">TX / RX</text>
+    <line x1="320" y1="845" x2="350" y2="845" stroke="#f1c40f" stroke-width="4"/><text x="358" y="849">CANH</text>
+    <line x1="420" y1="845" x2="450" y2="845" stroke="#27ae60" stroke-width="4"/><text x="458" y="849">CANL</text>
+    <line x1="520" y1="845" x2="550" y2="845" stroke="#c0392b" stroke-width="4"/><text x="558" y="849">Sonlandırma</text>
+  </g>
+</svg>
