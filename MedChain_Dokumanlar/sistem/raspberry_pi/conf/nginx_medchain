@@ -1,0 +1,7 @@
+# /etc/nginx/sites-available/medchain  (raspberry_pi/README.md bolum 8)
+server {
+    listen 8080;
+    root /var/www/medchain;
+    index index.html;
+    location / { try_files $uri /index.html; }
+}
