@@ -8,8 +8,33 @@ Hastane ilaç deposundaki soğuk dolabı, dolabın kapısını ve bölümler ara
 
 | Branch | İçerik |
 |---|---|
-| **`calisan-sistem`** | Şu an kartlarda kurulu olan 3 düğüm: Node 2 (RFID + CAN), Node 3 (gateway), Node 4 (taşıma kutusu + ESP-NOW), test terminali, dashboard, tüm şartname README'leri ve devre şemaları |
-| **`mock-tam-sistem`** | `calisan-sistem` + donanımı henüz olmayan kısımlar: Node 1 firmware'i, Raspberry Pi (Mosquitto, logger, kurulum), PC'de uçtan uca mock test |
+| **`calisan-sistem`** | Gerçek kartlarda kurulu ve **çalışan** 3 düğüm: Node 2 (RFID + CAN), Node 3 (gateway), Node 4 (taşıma kutusu + ESP-NOW), test terminali, dashboard, tüm şartname README'leri ve devre şemaları |
+| **`mock-tam-sistem`** | `calisan-sistem`'in hepsi + donanımı **henüz olmayan** kısımlar: Node 1 ve Raspberry Pi'nin gerçek kodu (sadece PC'de denendi), gerçek donanımda test rehberleri, PC mock testi |
+
+## Ne çalışıyor, ne denenmedi?
+
+| Etiket | Anlamı |
+|---|---|
+| ✅ Kartta çalıştı | Gerçek donanımda denendi ve doğrulandı |
+| 🟡 Kartta denenmedi | Gerçek kod; donanım var ama bu özellik henüz denenmedi |
+| ⚪ Donanım yok | Gerçek kod; donanım olmadığı için sadece PC mock testinde denendi |
+| 🧪 Mock | Sahte veri / simülasyon, sadece PC'de test için |
+
+| Bileşen | Durum |
+|---|---|
+| Node 2 · RFID, LED, buzzer, **CAN** | ✅ |
+| Node 2 · Kapı sensörü (reed): yetkili açılış, FORCED_OPEN | 🟡 reed henüz bağlı değil |
+| Node 3 · CAN + ESP-NOW alımı, JSON, ONLINE/OFFLINE, kayıp/gecikme ölçümü | ✅ |
+| Node 3 · MQTT | ⚪ Raspberry Pi yok |
+| Node 3 · OLED | Büyük ihtimalle kullanılmayacak (takılı değilse kendini kapatır) |
+| Node 4 · Darbe/düşme/ters dönme/sıcaklık, **ESP-NOW** | ✅ |
+| Test terminali | ✅ |
+| Node 1 · Soğuk dolap | ⚪ (`mock-tam-sistem`) |
+| Raspberry Pi · Mosquitto, logger, nginx | ⚪ (`mock-tam-sistem`) |
+| Dashboard | ⚪ gerçek veriyle denenmedi · şu an kendi sahte verisiyle 🧪 çalışıyor |
+| PC uçtan uca test | 🧪 (`mock-tam-sistem`) |
+
+**2 Aralık 2026 donanım testi** (Node 2 + 3 + 4, 162 s): CAN 429 mesaj, **0 kayıp**, gecikme ort. 0.5 ms · ESP-NOW 235 paket, **0 kayıp**, gecikme ort. 4.8 ms, RSSI −50 dBm. Ayrıntı: [`MedChain_Dokumanlar/sistem/README.md`](MedChain_Dokumanlar/sistem/README.md).
 
 ## Nereden başlamalı?
 
