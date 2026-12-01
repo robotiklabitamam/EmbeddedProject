@@ -20,11 +20,11 @@ Bu klasör projenin **tüm teknik dokümanlarını** içerir. İşe buradan baş
 
 | Düğüm | Görev | Sensörler / donanım | Haberleşme | Durum |
 |---|---|---|---|---|
-| **Node 1** · Soğuk dolap | Dolap sıcaklığı ve nemi, SD karta kara kutu kaydı | BME280, MicroSD, LED | CAN | ⏳ **Henüz kurulmadı** ([nasıl eklenir](node1_cold/README.md#10-node-1i-kurmak-ve-hatta-eklemek)) |
-| **Node 2** · Erişim kontrol | RFID kartla yetkili/yetkisiz erişim, kapı takibi | RC522, reed switch, 2+2 LED, buzzer | CAN | 🔧 Kuruluyor |
-| **Node 3** · Gateway | CAN + ESP-NOW verisini toplar, MQTT'ye köprüler | MCP2551, OLED | CAN, ESP-NOW, Wi-Fi/MQTT, BLE | 🔧 Kuruluyor |
-| **Node 4** · Taşıma kutusu | Darbe, düşme, ters dönme ve sıcaklık | MPU6050, BME280, powerbank | ESP-NOW | 🔧 Kuruluyor |
-| **Raspberry Pi** | MQTT broker, kalıcı kayıt, web sunucu | – | Ethernet / Wi-Fi | 🔧 Kuruluyor |
+| **Node 1** · Soğuk dolap | Dolap sıcaklığı ve nemi, SD karta kara kutu kaydı | BME280, MicroSD, LED | CAN | ⏳ **Henüz kurulmadı**, kod hazır ([nasıl eklenir](node1_cold/README.md#10-node-1i-kurmak-ve-hatta-eklemek)) |
+| **Node 2** · Erişim kontrol | RFID kartla yetkili/yetkisiz erişim, kapı takibi | RC522, reed switch, 2+2 LED, buzzer | CAN | ✅ CAN ile çalışıyor (kapı sensörü henüz bağlı değil) |
+| **Node 3** · Gateway | CAN + ESP-NOW verisini toplar, MQTT'ye köprüler | MCP2551, OLED | CAN, ESP-NOW, Wi-Fi/MQTT, BLE | ✅ CAN + ESP-NOW çalışıyor · MQTT Pi bekliyor · BLE yok |
+| **Node 4** · Taşıma kutusu | Darbe, düşme, ters dönme ve sıcaklık | MPU6050, BME280, powerbank | ESP-NOW | ✅ Çalışıyor |
+| **Raspberry Pi** | MQTT broker, kalıcı kayıt, web sunucu | – | Ethernet / Wi-Fi | ⏳ Donanım yok, kod hazır |
 | **Dashboard** | Tarayıcıda canlı izleme arayüzü | – | MQTT over WebSocket | 🔧 Mock veriyle geliştiriliyor |
 
 ---

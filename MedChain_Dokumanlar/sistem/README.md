@@ -2,24 +2,52 @@
 
 `medchain_docs/` klasörü sistemin **şartnamesidir** (ne yapılacak). Bu klasör ise **uygulamadır** (ne yapıldı, nerede, nasıl derlenir, nasıl test edilir). Önce [`../medchain_docs/README.md`](../medchain_docs/README.md) okunmalı, sonra bu dosya.
 
+> **Bu branch: `calisan-sistem`.** Sadece gerçek kartlarda kurulu ve çalışan 3 düğüm (Node 2, Node 3, Node 4), test terminali ve dashboard burada. Donanımı henüz olmayan **Node 1** ve **Raspberry Pi** kodu, gerçek donanımda nasıl test edileceklerinin anlatımı ve **PC mock testi** `mock-tam-sistem` branch'indedir.
+
 ---
 
 ## Kısaca
 
-- Dört düğümün, Raspberry Pi'nin ve test aracının **tüm kodu yazıldı**. Firmware'ler **ESP-IDF v6.1** ile (Arduino değil, önceki Node 2 / Node 4 çalışmalarıyla aynı altyapı) derleniyor.
-- **Node 2 ↔ Node 3 CAN** ve **Node 4 → Node 3 ESP-NOW** hatları yazıldı. Node 1 ve Pi olmadan **3 düğümlü test** yapılabiliyor.
+- Dört düğümün, Raspberry Pi'nin ve test aracının **tüm kodu yazıldı**. Firmware'ler **ESP-IDF v6.1** ile derleniyor (Arduino değil; önceki Node 2 / Node 4 çalışmalarıyla aynı altyapı).
+- **Node 2 ↔ Node 3 CAN** ve **Node 4 → Node 3 ESP-NOW** hatları **gerçek kartlarda çalıştı** (2 Aralık testi, aşağıda).
 - Node 3 (gateway) her MQTT mesajını seri porta da `@MQ <topic> <json>` satırı olarak yazar. **Test terminali** bu satırları okuyup Pi ve dashboard olmadan sistemi canlı gösterir.
-- Donanımı henüz olmayan kısımlar (Node 1, Pi) **PC'de mock testle** denendi: gateway'in gerçek çekirdek kodu, simüle edilen Node 1/2/4 trafiğiyle çalıştırılıyor; çıktısı dashboard kurallarına ve Pi logger'ına karşı doğrulanıyor.
+- Node 1 ve Raspberry Pi'nin kodu yazıldı ama donanım henüz yok; o kod ve kartta test rehberi `mock-tam-sistem` branch'inde (bu branch'te yok).
 
-| Bileşen | Kod | Derleme | Mock test (PC) | Kartta test |
+### Durum: ne çalışıyor, ne denenmedi?
+
+| Etiket | Anlamı |
+|---|---|
+| ✅ **Kartta çalıştı** | Gerçek donanımda denendi ve doğrulandı |
+| 🟡 **Kartta denenmedi** | Gerçek kod, derleniyor; donanım var ama bu özellik henüz denenmedi |
+| ⚪ **Donanım yok** | Gerçek kod, derleniyor; donanım olmadığı için sadece PC mock testinde denendi |
+| 🧪 **Mock** | Sahte veri / simülasyon. Karta yüklenmez, sadece PC'de test için |
+
+| Bileşen | Klasör | Durum |
+|---|---|---|
+| Node 2 · RFID kart okuma, LED, buzzer | `RFID_MAGNETIC/node2_access_idf` | ✅ |
+| Node 2 · CAN (heartbeat, olaylar, alarmlar, PONG) | 〃 | ✅ |
+| Node 2 · Kapı (reed switch): yetkili açılış, FORCED_OPEN, DOOR_LEFT_OPEN | 〃 | 🟡 reed bağlı değil (GPIO32 şimdilik GND'de, kapı hep "kapalı") |
+| Node 3 · CAN + ESP-NOW alımı, JSON, ONLINE/OFFLINE, kayıp ve gecikme ölçümü | `Gateway/node3_gateway_idf` | ✅ |
+| Node 3 · MQTT (Wi-Fi, Mosquitto) | 〃 | ⚪ Pi yok (`MQTT_ENABLED 0`) |
+| Node 3 · OLED ekran | 〃 | Büyük ihtimalle **kullanılmayacak**; ekran takılı değilse kod kendini kapatır |
+| Node 4 · Darbe, düşme, ters dönme, sıcaklık | `TasimaKutusu` | ✅ |
+| Node 4 · ESP-NOW (telemetri, olay, PONG, otomatik gateway MAC) | 〃 | ✅ |
+| Test terminali | `MedChain_Terminal` | ✅ |
+| Node 1 · Soğuk dolap (BME280, SD kart, CAN, LED) | `mock-tam-sistem` branch'inde | ⚪ |
+| Raspberry Pi · Mosquitto, logger (SQLite), CSV, nginx | `mock-tam-sistem` branch'inde | ⚪ |
+| Dashboard · gerçek veriyle (MQTT) | `Website/dashboard` | ⚪ Pi yok. Şu an kendi sahte verisiyle (🧪 `MockDataSource`) çalışıyor |
+| PC uçtan uca testi | `mock-tam-sistem` branch'inde | 🧪 |
+
+### 2 Aralık 2026 donanım testi (Node 2 + Node 3 + Node 4)
+
+162 s çalıştırma, test terminali raporu:
+
+| Bağlantı | Alınan | Kayıp | Gecikme ort / maks | Not |
 |---|---|---|---|---|
-| Node 1 · Soğuk dolap | ✅ `sistem/node1_cold_idf` | ✅ | ✅ alarm mantığı + CAN formatı | ⏳ donanım yok |
-| Node 2 · Erişim + **CAN** | ✅ `RFID_MAGNETIC/node2_access_idf` | ✅ | ✅ CAN formatı | 🔧 3 düğümlü testte |
-| Node 3 · Gateway | ✅ `Gateway/node3_gateway_idf` | ✅ (MQTT açık/kapalı) | ✅ çekirdek birebir | 🔧 3 düğümlü testte |
-| Node 4 · Taşıma + **ESP-NOW** | ✅ `TasimaKutusu` | ✅ | ✅ paket formatı | 🔧 3 düğümlü testte |
-| Raspberry Pi (Mosquitto, logger, nginx) | ✅ `sistem/raspberry_pi` | – | ✅ logger + SQLite + CSV | ⏳ donanım yok |
-| Dashboard | ✅ `Website/dashboard` (önceden vardı) | – (bu makinede Node.js yok) | ✅ JSON uyumluluğu | ⏳ Pi gelince |
-| Test terminali | ✅ `MedChain_Terminal` | – | ✅ mock çıktıyla | 🔧 3 düğümlü testte |
+| Node 2 → Node 3 (CAN 500k) | 429 | **0** | 0.5 / 3.0 ms | CAN hata sayaçları 0 |
+| Node 4 → Node 3 (ESP-NOW) | 235 | **0** | 4.8 / 18.4 ms | RSSI −50 dBm |
+
+Terminal test listesinde 15 maddeden 12'si işaretlendi: CAN ve ESP-NOW ONLINE, `CARD_OK`, `CARD_DENIED` + `UNKNOWN_CARD`, `GRANT_TIMEOUT`, Node 4 olayı, iki gecikme ölçümü, Node 2 ve Node 4 OFFLINE → ONLINE, Node 2 kaybı 0. İşaretlenmeyen 3 madde (yetkili açılış, FORCED_OPEN başladı/bitti) kapı sensörü bağlı olmadığı için denenemedi.
 
 ---
 
@@ -35,19 +63,17 @@
 │       │   ├── can_protocol.h        (CAN ID'leri, byte formatları, pack/unpack)
 │       │   ├── espnow_protocol.h     (Node 4 ↔ Node 3 paket struct'ları)
 │       │   └── temp_alarm.h          (2–8 °C + histerezis, Node 1 ve mock test)
-│       ├── node1_cold_idf/       ← Node 1 firmware (donanım gelince buradan yüklenir)
-│       ├── raspberry_pi/         ← Pi: kurulum.sh, Mosquitto/nginx/chrony ayarı, logger
-│       ├── mock_test/            ← PC'de uçtan uca test (run_mock_test.sh)
+│       │   (node1_cold_idf/, raspberry_pi/, mock_test/ → mock-tam-sistem branch'inde)
 │       ├── guncelle.sh           ← ortak/ → projeler, projeler → kopya/
 │       └── kopya/                ← çalışma klasörlerinin kaynak kopyası (paylaşım için)
-├── RFID_MAGNETIC/node2_access_idf/   ← Node 2 (ASIL çalışma yeri)
-├── Gateway/node3_gateway_idf/        ← Node 3 (ASIL çalışma yeri)
-├── TasimaKutusu/                     ← Node 4 (ASIL çalışma yeri)
-├── MedChain_Terminal/                ← test terminali
+├── RFID_MAGNETIC/node2_access_idf/   ← ✅ Node 2 (ASIL çalışma yeri)
+├── Gateway/node3_gateway_idf/        ← ✅ Node 3 (ASIL çalışma yeri)
+├── TasimaKutusu/                     ← ✅ Node 4 (ASIL çalışma yeri)
+├── MedChain_Terminal/                ← ✅ test terminali
 └── Website/dashboard/                ← dashboard (React)
 ```
 
-**Kural:** Kod, çalışma klasörlerinde (`RFID_MAGNETIC/`, `Gateway/`, `TasimaKutusu/`, `MedChain_Terminal/`, `Website/`) değiştirilir. `sistem/kopya/` sadece paylaşım içindir, elle değiştirilmez; `./guncelle.sh` ile yenilenir. Protokol değişikliği **sadece** `sistem/ortak/` içinde yapılır, sonra `./guncelle.sh` tüm projelere dağıtır. `mock_test/run_mock_test.sh` kopyaların birebir aynı olduğunu da denetler.
+**Kural:** Kod, çalışma klasörlerinde (`RFID_MAGNETIC/`, `Gateway/`, `TasimaKutusu/`, `MedChain_Terminal/`, `Website/`) değiştirilir. `sistem/kopya/` sadece paylaşım içindir, elle değiştirilmez; `./guncelle.sh` ile yenilenir. Protokol değişikliği **sadece** `sistem/ortak/` içinde yapılır, sonra `./guncelle.sh` tüm projelere dağıtır. (`mock-tam-sistem` branch'indeki mock test, kopyaların birebir aynı olduğunu da denetler.)
 
 ---
 
@@ -95,12 +121,12 @@ Node 4 ── ESP-NOW kanal 6 (Telemetry/Event/Pong) ─►        │          
 | `can_bus.cpp` | TWAI; alım ayrı görevde **zaman damgalı** (gecikme ölçümü doğru olsun), `0x303` heartbeat, bus-off → `CAN_BUS_OFF` alarmı, hata sayaçları | §4 |
 | `espnow_rx.cpp` | Callback sadece kuyruğa kopyalar; Node 4 MAC'i ilk paketten **peer** olur; PING gönderir | §5 |
 | `mqtt_bridge.cpp` | Wi-Fi + `esp-mqtt` (LWT, QoS 1, retained status), bağlantı yokken alarm/erişim/olay için 50'lik kuyruk, SNTP; ve her yayının `@MQ` seri yansıması | §9 |
-| `oled.cpp` | SSD1306, kendi 5×7 fontu, **ayrı görevde** çizer (1 KB I2C aktarımı döngüyü bloklamasın). Ekran yoksa gateway çalışmaya devam eder | §10 |
+| `oled.cpp` | SSD1306, kendi 5×7 fontu, **ayrı görevde** çizer. **Opsiyonel:** ekran büyük ihtimalle kullanılmayacak; takılı değilse açılışta `SSD1306 0x3C bulunamadi` yazar ve kendini kapatır. Tamamen çıkarmak için `OLED_ENABLED 0` | §10 |
 | `config.h` | `MQTT_ENABLED 0` (Pi yok), `CAN_SNIFFER`, `PING_ENABLED`, `LATENCY_LOG`, `ESPNOW_TEST_LOG`, `OLED_ENABLED`, stub ağ bilgileri | §12 |
 
 - Açılış sırası §3'teki gibi: OLED → CAN → Wi-Fi → ESP-NOW → MQTT. Açılışta `[ESPNOW] STA MAC: …` ve `Kanal: 6` yazılır.
 - `WiFi.setSleep(false)` karşılığı `esp_wifi_set_ps(WIFI_PS_NONE)` yapılır.
-- Topic'ler ve JSON alanları §8 ile birebir (mock testte `check_dashboard_compat.py` doğrular). Ek alanlar: `stats.per_node[n].ping_sent / ping_lost` (dashboard yok sayar, terminal gösterir).
+- Topic'ler ve JSON alanları §8 ile birebir (`mock-tam-sistem` branch'indeki mock test doğrular). Ek alanlar: `stats.per_node[n].ping_sent / ping_lost` (dashboard yok sayar, terminal gösterir).
 - Bir düğüm hiç görülmese de açılıştan zaman aşımı kadar sonra **OFFLINE** yayınlanır (Node 1 yokken dashboard'da OFFLINE görünür, bu doğru).
 - Anlık alarmlar (UNKNOWN_CARD, TRANSPORT_DROP, TRANSPORT_SHOCK) OLED'in son satırında 10 s görünür; süreli alarmlar bitene kadar.
 
@@ -116,23 +142,6 @@ Darbe/düşme/sıcaklık kodu **aynen** duruyor. Eklenenler:
 | `config.h` | `ESPNOW_ENABLED 1`, `GATEWAY_MAC` (stub), `EVENT_RETRY 3`, `EVENT_RETRY_MS 50`, `EVENT_QUEUE_LEN 10` |
 
 - **`GATEWAY_MAC` otomatik modu:** `config.h`'ta MAC hepsi `0x00` bırakılırsa Node 4 broadcast ile başlar; Node 3 onu görüp PING atınca gateway'in MAC'ini **kendisi öğrenir** ve unicast'e (ACK'li) geçer. Seri porta kalıcı yapmak için `config.h` satırını da yazar. İsterseniz o satırı `config.h`'a yapıştırın, istemezseniz otomatik mod her açılışta aynı işi yapar.
-
-### 3.5 Node 1 – Soğuk dolap (`sistem/node1_cold_idf`)
-| Dosya | Ne yapıyor |
-|---|---|
-| `env.cpp` | BME280 (Node 4'te denenmiş sürücüden), 100 kHz I2C, 3 ardışık hata → `SENSOR_FAULT`, 5 s'de bir yeniden deneme |
-| `sdlog.cpp` | SD kart (SPI), `LOG_nnnn.CSV` (en büyük numara + 1), 10 satırda bir `fsync`, hata → 30 s'de bir yeniden dener. **Ayrı görevde**: kart yokken mount denemesi CAN heartbeat'ini geciktirmez |
-| `can_bus.cpp` | Node 2'nin CAN katmanıyla aynı yapı: `0x100`, `0x010` (byte 3–4 sıcaklık), `0x301`, `0x711` PONG |
-| `led.cpp` | Normal 2 s'de kısa yanıp sönme · alarm sabit · sensör hatası 1 Hz · SD hatası 3 kısa yanıp sönme |
-| `main.cpp` | 1 Hz ölçüm → alarm (`temp_alarm.h`) → CAN + SD; aktif alarm 10 s'de bir tekrar |
-
-Donanım gelince: [node1_cold README §9–10](../medchain_docs/node1_cold/README.md) ve aşağıdaki §7.
-
-### 3.6 Raspberry Pi (`sistem/raspberry_pi`)
-- `kurulum.sh`: Mosquitto (1883 + WebSocket 9001), logger servisi, nginx (8080), isteğe bağlı chrony. `sudo ./kurulum.sh [--chrony]`.
-- `logger/logger.py`: `medchain/#` → SQLite (`/var/lib/medchain/medchain.db`), WAL, 50 kayıt / 2 s commit, `stats` dakikada bir, UPDATE/DELETE **tetikleyicilerle engelli**, dakikalık özet log, 5 s'de bir yeniden bağlanma. Veritabanı mantığı (`MessageStore`) paho'dan bağımsız, mock testte doğrudan denenir.
-- `logger/export_csv.py`: `--kind --from --to --node`, `;` ayırıcı, UTF-8 BOM, JSON alanları açılmış sütunlar (`flags.door_open` gibi).
-- `conf/`: `medchain.conf` (Mosquitto), `nginx_medchain`, `chrony_medchain.conf`.
 
 ### 3.7 Dashboard (`Website/dashboard`) – tek değişiklik
 `src/data/parse.ts`: gateway saati SNTP ile senkron değilken şartname gereği `"ts": null` gönderiyor ([node3 §8.1](../medchain_docs/node3_gateway/README.md)), ama `parse.ts` telemetri/erişim/olay mesajlarında `ts`'i **zorunlu sayı** istiyordu: Pi'de chrony yoksa bu mesajlar **atılırdı**. Artık `ts` yoksa `NaN` olur (alarm mesajlarında zaten böyleydi): mesaj işlenir, sadece gecikme hesabı atlanır, CSV'de `ts` sütunu boş kalır. Bu makinede Node.js olmadığı için `npm run build` / `tsc` ile denetlenemedi; ilk fırsatta `npm run typecheck` çalıştırın.
@@ -165,9 +174,11 @@ Bkz. §5. Kullanım ayrıntıları: [`MedChain_Terminal/README.md`](../../MedCha
 | Düğüm | Donanım | `config.h` |
 |---|---|---|
 | Node 2 | RC522, reed, LED'ler, buzzer, MCP2551, **CANH–CANL 100 Ω** | `CAN_ENABLED 1`, `CAN_NO_ACK_TEST 0` |
-| Node 3 | MCP2551, **CANH–CANL 100 Ω**, (OLED varsa 0x3C) | `MQTT_ENABLED 0`, `PING_ENABLED 1` |
+| Node 3 | MCP2551, **CANH–CANL 100 Ω** (OLED gerekmez) | `MQTT_ENABLED 0`, `PING_ENABLED 1` |
 | Node 4 | MPU6050 + BME280, USB/powerbank | `ESPNOW_ENABLED 1`, `GATEWAY_MAC` hepsi 0 (otomatik) veya Node 3'ün MAC'i |
 | CAN hattı | Node 2 ↔ Node 3: sarı CANH, yeşil CANL, **siyah GND** | Güç kapalıyken CANH–CANL ≈ **50 Ω** ([can_bus §3](../medchain_docs/can_bus/README.md)) |
+
+**Kapı sensörü (reed) hakkında:** GPIO32 `INPUT_PULLUP`'tır: **LOW = kapı kapalı, HIGH = açık**. Reed hiç bağlı değilse pin HIGH okunur, kod kapıyı açık sanar ve kart okutulmadığı için **FORCED_OPEN sireni** çalar. Reed bağlanana kadar GPIO32'yi GND'ye bağlamak (kapı hep "kapalı") doğru geçici çözümdür; bu durumda kapı adımları (§5.4 adım 5, 7, 8) denenemez. Reed bağlanınca: GND teli sökülür, reed'in bir ucu GPIO32'ye, diğer ucu GND'ye. Mıknatıs yakınken Node 2 açılışta `[DOOR] Baslangic: kapi KAPALI` yazmalı, mıknatıs uzaklaşınca R1 yanmalı.
 
 ### 5.2 Derleme ve yükleme
 Üç kartı da USB'ye takın, portları öğrenin (`ls /dev/ttyUSB*`; kartı çıkarıp takarak hangisinin hangisi olduğunu görün).
@@ -197,10 +208,10 @@ Terminalin sağ üstündeki **test listesi** olay görüldükçe kendiliğinden 
 | 2 | Bekleyin (≤2 s) | N2 `ONLINE`; N1 `OFFLINE (kurulmadı)` normal | Node 2 → ONLINE |
 | 3 | Bekleyin (≤3 s) | N4 `ONLINE`, sıcaklık, RSSI; N4 ham çıktısında `Gateway MAC ogrenildi` | Node 4 → ONLINE, ~1 Hz |
 | 4 | ~10 s bekleyin | İstatistikte N2 ve N4 gecikmesi (CAN birkaç ms altı, ESP-NOW 2–10 ms) | Gecikme ölçüldü ×2 |
-| 5 | Yetkili kart, 10 s içinde kapıyı aç, kapat | `CARD_OK` → `DOOR_OPEN_AUTH` → `DOOR_CLOSED` | Yetkili kart, açılış+kapanış |
+| 5 | (reed gerekli) Yetkili kart, 10 s içinde kapıyı aç, kapat | `CARD_OK` → `DOOR_OPEN_AUTH` → `DOOR_CLOSED` | Yetkili kart, açılış+kapanış |
 | 6 | Yetkisiz kart (mavi anahtarlık) | `CARD_DENIED` + alarm `UNKNOWN_CARD` | Yetkisiz kart |
-| 7 | Kart okutmadan kapıyı aç | Kırmızı alarm çubuğu `FORCED_OPEN` | FORCED_OPEN başladı |
-| 8 | Yetkili kart okut | `ALARM BITTI N2 FORCED_OPEN`, `ALARM_ACK` | FORCED_OPEN bitti |
+| 7 | (reed gerekli) Kart okutmadan kapıyı aç | Kırmızı alarm çubuğu `FORCED_OPEN` | FORCED_OPEN başladı |
+| 8 | (reed gerekli) Yetkili kart okut | `ALARM BITTI N2 FORCED_OPEN`, `ALARM_ACK` | FORCED_OPEN bitti |
 | 9 | Kutuyu masaya vur / süngere düşür | `N4 SHOCK …` / `N4 DROP h~…cm` (şiddet ≥2 ise alarm) | Node 4 olayı |
 | 10 | Node 2 CAN kablosunu çek, 5 s sonra tak | N2 `OFFLINE` → `ONLINE`; Node 2'de G1 1 Hz yanıp söner, takınca sabit | Node 2 OFFLINE → ONLINE |
 | 11 | Node 4'ü kapat, aç | N4 `OFFLINE` (3 s) → `ONLINE` | Node 4 OFFLINE → ONLINE |
@@ -215,45 +226,7 @@ Terminalin sağ üstündeki **test listesi** olay görüldükçe kendiliğinden 
 
 ---
 
-## 6. Mock test (PC, donanımsız)
-
-```bash
-cd ~/esp/MedChain_Dokumanlar/sistem/mock_test && ./run_mock_test.sh
-```
-| Adım | Ne denetlenir | Son çalıştırma |
-|---|---|---|
-| 0 | `ortak/` dosyaları tüm projelerde birebir aynı | ✅ 6/6 |
-| 1 | **Gerçek** `gw_core.cpp` + Node 1/2/4 simülatörü, 120 s senaryo: kart, kapı, FORCED_OPEN, UNKNOWN_CARD, Node 1 TEMP_HIGH (10 s tekrar, histerezis), DROP/SHOCK/FLIP, ACK kaybıyla tekrar gelen paket, %25 paket kaybı, CAN kablosu çekme, Node 4 menzil dışı + yeniden başlama, RFID ve BME280 hatası, bozuk paketler, BUS_OFF | ✅ 30/30 kontrol |
-| 2 | Üretilen 387 JSON'un dashboard `parse.ts` kurallarına ve `catalog.ts` kodlarına uyması | ✅ 387 kabul, 0 red |
-| 3 | Pi logger: kayıt politikası, node alanı, **silinemez/değiştirilemez**, CSV (BOM, başlık) | ✅ 8/8 |
-| 4 | Test terminali gateway çıktısını çözüp test listesini işaretliyor | ✅ 14/15 (kablo bilerek çekildiği için "kayıp 0" maddesi beklenen şekilde boş) |
-
-Çıktılar `mock_out/`: `mqtt.jsonl` (her MQTT mesajı), `gateway_serial.log` (Node 3'ün seri çıktısının aynısı), `medchain.db`, `alarmlar.csv`. Terminali mock veriyle canlı izlemek için:
-```bash
-python3 ~/esp/MedChain_Terminal/medchain_terminal.py --replay ~/esp/MedChain_Dokumanlar/sistem/mock_test/mock_out/gateway_serial.log
-```
-
-**Mock testin kapsamadığı:** radyo/kablo fiziği, TWAI/ESP-NOW sürücü davranışı, OLED, SD kart, gerçek Mosquitto bağlantısı. Bunlar kartta denenir (§5, §7, §8).
-
----
-
-## 7. Node 1 geldiğinde
-1. Tek başına: `node1_cold_idf/main/config.h` → `CAN_ENABLED 0`, yükleyin, [node1 README §9](../medchain_docs/node1_cold/README.md) listesini yapın.
-   ```bash
-   cd ~/esp/MedChain_Dokumanlar/sistem/node1_cold_idf && idf.py set-target esp32 && idf.py -p /dev/ttyUSBx flash monitor
-   ```
-2. Hatta ekleme: [can_bus §8](../medchain_docs/can_bus/README.md) adımları (**Node 2'deki 100 Ω sökülür**, ölçüm ≈ 50 Ω).
-3. `CAN_ENABLED 1` ile yükleyin. Terminalde N1 `ONLINE`, sıcaklık ve N1 gecikmesi görünür; Node 3'te değişiklik gerekmez.
-
-## 8. Raspberry Pi geldiğinde
-1. Pi'ye `sistem/raspberry_pi/` klasörünü kopyalayın, ağı [raspberry_pi README §4](../medchain_docs/raspberry_pi/README.md)'e göre kurun (kanal **6**), sonra `sudo ./kurulum.sh --chrony`.
-2. Node 3 `config.h`: `MQTT_ENABLED 1`, `WIFI_SSID`, `WIFI_PASSWORD`, `MQTT_HOST` (Pi IP'si). Yükleyin. Seri portta `[WIFI] Baglandi. AP kanali 6` görünmeli; **6 değilse** uyarı basar ve OLED'de `KANAL!` yazar.
-3. Pi'de `mosquitto_sub -h localhost -t 'medchain/#' -v`: terminaldeki `@MQ` satırlarının aynısı akmalı. Terminal bu modda da çalışmaya devam eder.
-4. Dashboard: `config.ts` → `DATA_SOURCE: 'mqtt'`, `MQTT_URL: 'ws://<Pi IP>:9001'`, `USERS` listesini Node 2'nin `AUTHORIZED_CARDS` sırasıyla eşleyin; `npm run build`, `dist/` → Pi (README §8).
-
----
-
-## 9. Sorun giderme (bu uygulamaya özel)
+## 6. Sorun giderme (bu uygulamaya özel)
 
 | Belirti | Olası sebep |
 |---|---|
@@ -265,9 +238,11 @@ python3 ~/esp/MedChain_Terminal/medchain_terminal.py --replay ~/esp/MedChain_Dok
 | N4 ONLINE ama ESP-NOW gecikmesi yok | Node 4 PONG atmıyor: Node 4 eski firmware'de mi? (açılışta `ESP-NOW: acik` yazmalı) |
 | OLED boş | `[OLED] SSD1306 0x3C bulunamadi` → adres/kablo; gateway etkilenmez |
 
-## 10. Bilinen sınırlamalar
-- Node 1 ve Pi kodu donanımda **çalıştırılmadı** (derleme + mock test var). İlk kurulumda §7–8.
+## 7. Bilinen sınırlamalar
+- Kapı (reed switch) olayları kartta henüz denenmedi (§5.1).
+- Node 1 ve Raspberry Pi bu branch'te yok (`mock-tam-sistem`).
 - MQTT yolu derleniyor, gerçek Mosquitto'ya karşı denenmedi.
+- OLED büyük ihtimalle kullanılmayacak; kod duruyor ama kartta denenmedi.
 - BLE ve ESP-NOW şifreleme yok.
 - Dashboard'daki `parse.ts` değişikliği tip denetiminden geçirilmedi (bu makinede Node.js yok).
-- Node 2'nin CAN TX kuyruğu (16) hat kopukken dolar; o sırada oluşan olaylar kaybolabilir (seri port log'unda görünürler). Hat dönünce kuyruktaki eski heartbeat'ler gider, gateway bunları normal karşılar.
+- Node 2'nin CAN TX kuyruğu (16) hat kopukken dolar; o sırada oluşan olaylar kaybolabilir (seri port log'unda görünürler).
